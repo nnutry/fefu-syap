@@ -1,0 +1,27 @@
+# виртуальный пайтон и кеш
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# енв очевидно
+.env
+.env.local
+
+# тесты и покрытие чето
+.pytest_cache/
+.coverage
+htmlcov/
+
+# реакт на потом
+node_modules/
+dist/
+build/
+.vite/
+
+# в скодство и ос ство
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
