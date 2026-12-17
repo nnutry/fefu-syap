@@ -1,0 +1,11 @@
+button {
+  margin: 10vh auto;
+  padding: 2vh;
+  font-size: 3rem;
+  background-color: rgb(60, 203, 60);
+  border-radius: 5px;
+}
+
+button:hover {
+  background-color: red;
+}
