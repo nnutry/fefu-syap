@@ -26,7 +26,7 @@ class Loan(Base):
     interest_rate = Column(Numeric(5, 2), nullable=False)
     term_days = Column(Integer, nullable=False)
     status = Column(String(20), default="pending", nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=datetime.UTC)
 
     user = relationship("User", back_populates="loans")
     payments = relationship("Payment", back_populates="loan", cascade="all, delete-orphan")
