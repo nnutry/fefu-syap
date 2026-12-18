@@ -13,7 +13,7 @@ class User(Base):
     
     loans = relationship("Loan", back_populates="user", cascade="all, delete-orphan")
      
-     __table_args__ = (
+    __table_args__ = (
         CheckConstraint("credit_score >= 0 AND credit_score <= 1000", name="check_credit_score_range"),
     )
 
