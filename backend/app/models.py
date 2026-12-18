@@ -10,9 +10,9 @@ class User(Base):
     phone = Column(String(20), unique=True, nullable=False)
     credit_score = Column(Integer, default=500, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
-    
+
     loans = relationship("Loan", back_populates="user", cascade="all, delete-orphan")
-     
+
     __table_args__ = (
         CheckConstraint("credit_score >= 0 AND credit_score <= 1000", name="check_credit_score_range"),
     )
@@ -43,7 +43,7 @@ class Payment(Base):
     id = Column(Integer, primary_key=True, index=True)
     loan_id = Column(Integer, ForeignKey("loans.id", ondelete="CASCADE"), nullable=False)
     amount = Column(Numeric(10, 2), nullable=False)
-    paid_at = Column(DateTime, default=datetime.utcnow)
+    paid_at = Column(DateTime, default=datetime.now())
 
     loan = relationship("Loan", back_populates="payments")
 
