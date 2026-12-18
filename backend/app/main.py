@@ -1,19 +1,39 @@
-from fastapi import FastAPI
-from sqlalchemy import create_engine, text
-from config import settings
-from schemas import *
+from fastapi import FastAPI, Depends, HTTPException
+from sqlalchemy import text
+from sqlalchemy.orm import Session
 
-engine = create_engine(settings.DATABASE_URL)
+import crud
+import schemas
+from database import engine, get_db, Base
+
+Base.metadata.create_all(bind=engine)  # создаст таблицы, если их ещё нет
+
 app = FastAPI(title="Микрозаймы API")
 
 
 @app.get("/health")
 def health_check():
-
     with engine.connect() as conn:
         result = conn.execute(text("SELECT 1")).scalar()
     return {"status": "ok", "db_response": result}
 
-@app.post("/clients", response_model=schemas.ClientOut)
-def add_client(client: schemas.ClientCreate, db: Session = Depends(get_db)):
-    return crud.create_client(db, client)
+
+@app.post("/users", response_model=schemas.UserOut)
+def add_user(user: schemas.UserCreate, db: Session = Depends(get_db)):
+    if crud.get_user_by_phone(db, user.phone):
+        raise HTTPException(status_code=409, detail="Пользователь с таким телефоном уже есть")
+    return crud.create_user(db, user)
+
+
+@app.post("/loans", response_model=schemas.LoanOut)
+def add_loan(loan: schemas.LoanCreate, db: Session = Depends(get_db)):
+    if not crud.get_user(db, loan.user_id):
+        raise HTTPException(status_code=404, detail="Пользователь не найден")
+    return crud.create_loan(db, loan)
+
+
+@app.post("/payments", response_model=schemas.PaymentOut)
+def add_payment(payment: schemas.PaymentCreate, db: Session = Depends(get_db)):
+    if not crud.get_loan(db, payment.loan_id):
+        raise HTTPException(status_code=404, detail="Займ не найден")
+    return crud.create_payment(db, payment)
