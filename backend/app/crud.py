@@ -38,3 +38,15 @@ def create_payment(db: Session, payment: schemas.PaymentCreate):
     db.commit()
     db.refresh(db_payment)
     return db_payment
+
+def get_users(db: Session, skip: int = 0, limit: int = 100):
+    return db.query(models.User).offset(skip).limit(limit).all()
+
+
+def get_loans(db: Session, skip: int = 0, limit: int = 100):
+    return db.query(models.Loan).offset(skip).limit(limit).all()
+
+
+def delete_loan(db: Session, loan: models.Loan):
+    db.delete(loan)
+    db.commit()
