@@ -1,3 +1,5 @@
+from typing import List
+
 from fastapi import FastAPI, Depends, HTTPException
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -37,3 +39,20 @@ def add_payment(payment: schemas.PaymentCreate, db: Session = Depends(get_db)):
     if not crud.get_loan(db, payment.loan_id):
         raise HTTPException(status_code=404, detail="Займ не найден")
     return crud.create_payment(db, payment)
+
+@app.get("/users", response_model=List[schemas.UserOut])
+def list_users(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
+    return crud.get_users(db, skip, limit)
+
+
+@app.get("/loans", response_model=List[schemas.LoanOut])
+def list_loans(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
+    return crud.get_loans(db, skip, limit)
+
+
+@app.delete("/loans/{loan_id}", status_code=204)
+def remove_loan(loan_id: int, db: Session = Depends(get_db)):
+    loan = crud.get_loan(db, loan_id)
+    if not loan:
+        raise HTTPException(status_code=404, detail="Займ не найден")
+    crud.delete_loan(db, loan)
