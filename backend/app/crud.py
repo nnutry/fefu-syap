@@ -50,3 +50,22 @@ def get_loans(db: Session, skip: int = 0, limit: int = 100):
 def delete_loan(db: Session, loan: models.Loan):
     db.delete(loan)
     db.commit()
+
+def update_user(db: Session, user: models.User , data: schemas.UserUpdate):
+    changes = data.model_dump(exclude_unset=True)
+    for field, value in changes.items():
+        setattr(user, field, value)
+    db.commit()
+    db.refresh(user)
+    return user
+
+def update_loan_status(db: Session, loan: models.Loan , status: str):
+    loan.status = status
+    db.commit()
+    db.refresh(loan)
+    return loan
+
+
+def delete_user(db: Session, user: models.User):
+    db.delete(user)
+    db.commit()
