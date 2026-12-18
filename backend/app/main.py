@@ -44,6 +44,29 @@ def add_payment(payment: schemas.PaymentCreate, db: Session = Depends(get_db)):
 def list_users(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
     return crud.get_users(db, skip, limit)
 
+@app.get("/users/{user_id}", response_model=schemas.UserOut)
+def get_user(user_id: int, db: Session = Depends(get_db)):
+    user = crud.get_user(db, user_id)
+    if not user:
+        raise  HTTPException(status_code=404, detail="Пользователь не найден")
+    return user
+
+@app.patch("/users/{user_id}", response_model=schemas.UserOut)
+def patch_user(user_id: int, data: schemas.UserUpdate,  db: Session = Depends(get_db)):
+    user = crud.get_user(db, user_id)
+    if not user:
+        raise  HTTPException(status_code=404, detail="Пользователь не найден")
+    if data.phone and data.phone != user.phone:
+        if crud.get_user_by_phone(db, user.phone, data.phone):
+            raise HTTPException(status_code=409, detail="Этот телифон уже занят")
+    return crud.update_user(db, user.phone, data)
+
+@app.delete("/users/{user_id}", status_code=204)
+def remove_user(user_id: int, db: Session = Depends(get_db)):
+    user = crud.get_user(db, user_id)
+    if not user:
+        raise HTTPException(status_code=404, detail="Пользователь не найден")
+    crud.delete_loan(db, user)
 
 @app.get("/loans", response_model=List[schemas.LoanOut])
 def list_loans(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
