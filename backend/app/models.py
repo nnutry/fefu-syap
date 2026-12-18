@@ -9,7 +9,7 @@ class User(Base):
     full_name = Column(String(150), nullable=False)
     phone = Column(String(20), unique=True, nullable=False)
     credit_score = Column(Integer, default=500, nullable=False)
-    created_at = Column(DateTime, default=datetime.utcnow)
+    created_at = Column(DateTime, default=datetime.UTC)
 
     loans = relationship("Loan", back_populates="user", cascade="all, delete-orphan")
 

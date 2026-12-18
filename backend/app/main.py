@@ -8,7 +8,7 @@ import crud
 import schemas
 from database import engine, get_db, Base
 
-Base.metadata.create_all(bind=engine)  # создаст таблицы, если их ещё нет
+Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Микрозаймы API")
 
