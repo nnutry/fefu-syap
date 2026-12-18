@@ -72,6 +72,13 @@ def remove_user(user_id: int, db: Session = Depends(get_db)):
 def list_loans(skip: int = 0, limit: int = 100, db: Session = Depends(get_db)):
     return crud.get_loans(db, skip, limit)
 
+@app.get("/loans/{loan_id}", response_model=schemas.UserOut)
+def get_loan(loan_id: int, db: Session = Depends(get_db)):
+    loan = crud.get_loan(db, loan_id)
+    if not loan:
+        raise  HTTPException(status_code=404, detail="Займ не найден")
+    return loan
+
 
 @app.delete("/loans/{loan_id}", status_code=204)
 def remove_loan(loan_id: int, db: Session = Depends(get_db)):
@@ -79,3 +86,11 @@ def remove_loan(loan_id: int, db: Session = Depends(get_db)):
     if not loan:
         raise HTTPException(status_code=404, detail="Займ не найден")
     crud.delete_loan(db, loan)
+
+@app.patch("/loans/{loan_id}", response_model=schemas.UserOut)
+def patch_loan(loan_id: int, data: schemas.LoanStatusUpdate,  db: Session = Depends(get_db)):
+    loan = crud.get_loan(db, loan_id)
+    if not loan:
+        raise  HTTPException(status_code=404, detail="Займ не найден")
+
+    return crud.update_loan_status(db, loan, data.status)
